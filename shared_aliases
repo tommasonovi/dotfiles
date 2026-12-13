@@ -20,14 +20,14 @@ notes_dir() {
 }
 # j: today's journal in nvim
 j() { nvim +'lua require("config.notes").journal()'; }
-# todo "text": append a LATER task to today's journal
+# todo "text": append a TODO task to today's journal
 todo() {
   local d f; d="$(notes_dir)" || return 1
   f="$d/journals/$(date +%Y_%m_%d).md"; mkdir -p "$d/journals"
   [ -s "$f" ] && [ -n "$(tail -c1 "$f")" ] && echo >> "$f"
-  printf -- '- LATER %s\n' "$*" >> "$f" && echo "added to $(basename "$f")"
+  printf -- '- TODO %s\n' "$*" >> "$f" && echo "added to $(basename "$f")"
 }
-# agenda <name>: open LATER/NOW points tagged [[@Name]] (meeting agenda)
+# agenda <name>: open TODO/LATER points tagged [[@Name]] (meeting agenda)
 agenda() {
   local d; d="$(notes_dir)" || return 1
   grep -rEiH "^[[:space:]]*- (TODO|DOING|LATER|NOW) .*\[\[@[^]]*${*:-}" "$d/journals" "$d/pages" 2>/dev/null |

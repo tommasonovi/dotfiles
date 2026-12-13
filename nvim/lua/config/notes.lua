@@ -1,6 +1,6 @@
 -- Logseq-compatible notes from nvim. The vault is plain markdown:
 -- journals/YYYY_MM_DD.md and pages/<name>.md, with "/" in a page name stored
--- as "___". Tasks are LATER/NOW lines (Logseq's :now workflow).
+-- as "___". Tasks are TODO/DOING lines (LATER/NOW also read).
 local M = {}
 
 function M.dir()
@@ -50,7 +50,7 @@ end
 function M.setup()
   local map = vim.keymap.set
   map("n", "<leader>nj", M.journal, { desc = "notes: today's journal" })
-  map("n", "<leader>nt", M.todos, { desc = "notes: open LATER/NOW todos" })
+  map("n", "<leader>nt", M.todos, { desc = "notes: open todos" })
   map("n", "<leader>ns", M.search, { desc = "notes: search" })
   map("n", "<leader>np", function() M.page() end, { desc = "notes: open a page" })
   vim.api.nvim_create_user_command("NotePage", function(o) M.page(o.args) end, { nargs = "?" })
