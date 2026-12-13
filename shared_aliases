@@ -27,3 +27,9 @@ todo() {
   [ -s "$f" ] && [ -n "$(tail -c1 "$f")" ] && echo >> "$f"
   printf -- '- LATER %s\n' "$*" >> "$f" && echo "added to $(basename "$f")"
 }
+# agenda <name>: open LATER/NOW points tagged [[@Name]] (meeting agenda)
+agenda() {
+  local d; d="$(notes_dir)" || return 1
+  grep -rEiH "^[[:space:]]*- (LATER|NOW) .*\[\[@[^]]*${*:-}" "$d/journals" "$d/pages" 2>/dev/null |
+    sed -E 's#^.*/(journals|pages)/([^:]*)\.md:\s*#\2  #' | sort -r
+}
