@@ -1,8 +1,5 @@
 term = xterm-256color
 command = /bin/zsh
-# First window at launch opens the `mac` tmux (Mac shell + desktop tmux) when
-# the agent hub is installed; otherwise, and in every later tab, a plain shell.
-initial-command = /bin/zsh -ic 'whence mac >/dev/null && mac; exec /bin/zsh'
 
 # ── Font ─────────────────────────────────────────────────────
 font-family = JetBrains Mono
