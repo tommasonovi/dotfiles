@@ -46,3 +46,17 @@ agenda() {
   grep -rEiH "^[[:space:]]*- (TODO|DOING|LATER|NOW|WAITING) .*\[\[@[^]]*${*:-}" "$d/journals" "$d/pages" 2>/dev/null |
     sed -E 's#^.*/(journals|pages)/([^:]*)\.md:\s*#\2  #' | sort -r
 }
+
+# awake [on|off|status]: keep the Mac running with the lid closed (what Amphetamine
+# does), so ssh sessions and tmux on the Mac survive being carried around.
+# macOS's own switch (pmset disablesleep): needs your password, no install.
+# Turn it off before the laptop goes into a bag: closed and awake gets hot.
+if [ "$(uname -s)" = Darwin ]; then
+  awake() {
+    case "${1:-on}" in
+      on)  sudo pmset -a disablesleep 1 && echo "awake: lid close won't sleep the Mac (awake off to undo)" ;;
+      off) sudo pmset -a disablesleep 0 && echo "awake: normal sleep again" ;;
+      *)   pmset -g | grep -q 'SleepDisabled[[:space:]]*1' && echo "awake: on" || echo "awake: off" ;;
+    esac
+  }
+fi
