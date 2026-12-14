@@ -28,11 +28,13 @@ todo() {
   printf -- '- TODO %s\n' "$*" >> "$f" && echo "added to $(basename "$f")"
 }
 # agenda <name>: open points tagged [[@Name]] (meeting agenda)
-# agenda directs|manager|peers: the same for everyone with that role:: on their page
+# agenda team: [[@team]] points plus every direct report's (role:: direct)
+# agenda manager|peers: everyone with that role:: on their page
 agenda() {
   local d role p n; d="$(notes_dir)" || return 1
   case "$*" in
-    direct|directs) role=direct ;; manager|boss) role=manager ;; peer|peers) role=peer ;;
+    team|directs|direct) role=direct; echo "== team (all)"; agenda '[Tt]eam\]\]' ;;
+    manager|boss) role=manager ;; peer|peers) role=peer ;;
   esac
   if [ -n "$role" ]; then
     for p in "$d"/pages/@*.md; do
