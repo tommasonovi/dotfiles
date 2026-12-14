@@ -27,9 +27,20 @@ todo() {
   [ -s "$f" ] && [ -n "$(tail -c1 "$f")" ] && echo >> "$f"
   printf -- '- TODO %s\n' "$*" >> "$f" && echo "added to $(basename "$f")"
 }
-# agenda <name>: open TODO/LATER points tagged [[@Name]] (meeting agenda)
+# agenda <name>: open points tagged [[@Name]] (meeting agenda)
+# agenda directs|manager|peers: the same for everyone with that role:: on their page
 agenda() {
-  local d; d="$(notes_dir)" || return 1
-  grep -rEiH "^[[:space:]]*- (TODO|DOING|LATER|NOW) .*\[\[@[^]]*${*:-}" "$d/journals" "$d/pages" 2>/dev/null |
+  local d role p n; d="$(notes_dir)" || return 1
+  case "$*" in
+    direct|directs) role=direct ;; manager|boss) role=manager ;; peer|peers) role=peer ;;
+  esac
+  if [ -n "$role" ]; then
+    for p in "$d"/pages/@*.md; do
+      grep -qiE "^role:: *$role" "$p" 2>/dev/null || continue
+      n="$(basename "$p" .md)"; echo "== ${n#@}"; agenda "${n#@}"
+    done
+    return
+  fi
+  grep -rEiH "^[[:space:]]*- (TODO|DOING|LATER|NOW|WAITING) .*\[\[@[^]]*${*:-}" "$d/journals" "$d/pages" 2>/dev/null |
     sed -E 's#^.*/(journals|pages)/([^:]*)\.md:\s*#\2  #' | sort -r
 }
