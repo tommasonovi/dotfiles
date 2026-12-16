@@ -4,13 +4,15 @@
 local M = {}
 
 function M.dir()
+  -- NOTES_DIR may be unset (nil): a nil inside a table literal would end
+  -- ipairs early, so it's checked on its own.
   local candidates = {
-    vim.env.NOTES_DIR,
+    vim.env.NOTES_DIR or "",
     "/var/figure/notes",
     vim.fn.expand("~/Google Drive/My Drive/logseq"),
   }
   for _, d in ipairs(candidates) do
-    if d and d ~= "" and vim.fn.isdirectory(d) == 1 then return d end
+    if d ~= "" and vim.fn.isdirectory(d) == 1 then return d end
   end
   vim.notify("notes: no vault (set NOTES_DIR)", vim.log.levels.WARN)
 end
