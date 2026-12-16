@@ -56,6 +56,21 @@ function M.setup()
   map("n", "<leader>ns", M.search, { desc = "notes: search" })
   map("n", "<leader>np", function() M.page() end, { desc = "notes: open a page" })
   vim.api.nvim_create_user_command("NotePage", function(o) M.page(o.args) end, { nargs = "?" })
+
+  -- In vault files, behave like Logseq: real tabs (Logseq nests by tabs, the
+  -- global expandtab would write spaces), Enter / o continue the "- " bullet,
+  -- Tab / Shift-Tab in insert mode indent / outdent the line (>> << in normal).
+  vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+    pattern = { "*/logseq/journals/*.md", "*/logseq/pages/*.md", "*/notes/journals/*.md", "*/notes/pages/*.md" },
+    callback = function(ev)
+      local o = vim.bo[ev.buf]
+      o.expandtab, o.tabstop, o.shiftwidth, o.softtabstop = false, 4, 0, 0
+      o.comments = "b:-"
+      o.formatoptions = o.formatoptions:gsub("[ro]", "") .. "ro"
+      map("i", "<Tab>", "<C-t>", { buffer = ev.buf, desc = "notes: indent bullet" })
+      map("i", "<S-Tab>", "<C-d>", { buffer = ev.buf, desc = "notes: outdent bullet" })
+    end,
+  })
 end
 
 return M
